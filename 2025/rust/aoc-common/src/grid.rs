@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 
-use super::point::{Point2D, NORTH, SOUTH, WEST, EAST};
+use super::point::{Point2D, NORTH, SOUTH, WEST, EAST, ALL_DIRECTIONS};
 
 pub struct GridEnumerator {
     width: usize,
@@ -32,6 +32,27 @@ impl Iterator for GridEnumerator {
 
 pub struct Grid<T> {
     grid: Vec<Vec<T>>,
+}
+
+// /// 4-neighbors as coordinates (no allocation)
+// pub fn neighbors4(&self, x: usize, y: usize) -> impl Iterator<Item = (usize, usize)> {
+//     let w = self.w;
+//     let h = self.h;
+//     [
+//         (x.wrapping_sub(1), y, x > 0),
+//         (x + 1, y, x + 1 < w),
+//         (x, y.wrapping_sub(1), y > 0),
+//         (x, y + 1, y + 1 < h),
+//     ]
+//         .into_iter()
+//         .filter_map(|(nx, ny, ok)| ok.then_some((nx, ny)))
+// }
+impl<T> Grid<T> {
+    pub fn neighbors8(&self, cell: (usize, usize)) -> impl Iterator<Item = (usize, usize)> {
+        Point2D::from_tuple(cell).all_neighbors().into_iter().filter(|p| {
+            self.is_safe(p)
+        }).map(|p| (p.x as usize, p.y as usize))
+    }
 }
 
 // Implement Debug for Grid<char>
@@ -147,6 +168,17 @@ impl<T> Grid<T> {
     }
 }
 
+impl<T> Grid<T> {
+    pub fn indexed_iter(&self) -> impl Iterator<Item = ((usize, usize), &T)> + '_ {
+        self.grid.iter()
+            .enumerate()
+            .flat_map(|(y, row)| {
+                row.iter()
+                    .enumerate()
+                    .map(move |(x, val)| ((x, y), val))
+            })
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct Segment {
@@ -232,6 +264,44 @@ impl<T: PartialEq + Clone> Grid<T> {
         segments
     }
 
+
+    pub fn find_all_cell_neighbors_with_same_value(&self, p0: Point2D) -> Vec<Point2D> {
+        let mut neighbors = Vec::new();
+
+        if let Some(value) = self.get(&p0) {
+            for direction in ALL_DIRECTIONS.iter() {
+                let neighbor_pos = p0 + *direction;
+
+                if self.is_safe(&neighbor_pos) &&
+                    let Some(neighbor_value) = self.get(&neighbor_pos) &&
+                        neighbor_value == value {
+                            neighbors.push(neighbor_pos);
+                        }
+            }
+        }
+
+        neighbors
+    }
+
+    pub fn find_cell_with_neighbors(&self, point: &Point2D) -> Vec<Point2D> {
+        let mut neighbors = Vec::new();
+
+        for direction in &[
+            NORTH,  // Up
+            SOUTH,   // Down
+            WEST,  // Left
+            EAST,   // Right
+        ] {
+            let neighbor_pos = *point + *direction;
+
+            if self.is_safe(&neighbor_pos) {
+                neighbors.push(neighbor_pos);
+            }
+        }
+
+        neighbors
+    }
+    
     /// Internal flood fill implementation using recursion.
     fn flood_fill(
         &self,

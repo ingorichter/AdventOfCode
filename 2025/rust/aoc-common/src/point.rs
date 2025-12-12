@@ -11,10 +11,30 @@ pub const SOUTH: Point2D = Point2D { x: 0, y: 1 };
 pub const WEST: Point2D = Point2D { x: -1, y: 0 };
 pub const EAST: Point2D = Point2D { x: 1, y: 0 };
 
+pub const NORTH_WEST: Point2D = Point2D { x: -1, y: -1 };
+pub const NORTH_EAST: Point2D = Point2D { x: 1, y: -1 };
+pub const SOUTH_WEST: Point2D = Point2D { x: -1, y: 1 };
+pub const SOUTH_EAST: Point2D = Point2D { x: 1, y: 1 };
+
+pub const DIRECTIONS: [Point2D; 4] = [NORTH, EAST, SOUTH, WEST];
+pub const ALL_DIRECTIONS: [Point2D; 8] = [
+    NORTH,
+    EAST,
+    SOUTH,
+    WEST,
+    NORTH_EAST,
+    NORTH_WEST,
+    SOUTH_EAST,
+    SOUTH_WEST,
+];
 
 impl Point2D {
     pub fn new(x: i32, y: i32) -> Self {
         Self { x, y }
+    }
+
+    pub fn from_tuple(tuple: (usize, usize)) -> Self {
+        Self { x: tuple.0 as i32, y: tuple.1 as i32 }
     }
 
     pub fn add(&self, other: &Point2D) -> Self {
@@ -37,6 +57,19 @@ impl Point2D {
             self.add(&SOUTH),
             self.add(&WEST),
             self.add(&EAST),
+        ]
+    }
+
+    pub fn all_neighbors(&self) -> Vec<Point2D> {
+        vec![
+            self.add(&NORTH_WEST),
+            self.add(&NORTH),
+            self.add(&NORTH_EAST),
+            self.add(&WEST),
+            self.add(&EAST),
+            self.add(&SOUTH_WEST),
+            self.add(&SOUTH),
+            self.add(&SOUTH_EAST),
         ]
     }
 
