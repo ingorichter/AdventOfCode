@@ -1,0 +1,6 @@
+day_01_bench  fastest       │ slowest       │ median        │ mean          │ samples │ iters
+╰─ part1      30.83 µs      │ 66.74 µs      │ 33.91 µs      │ 35.65 µs      │ 100     │ 100
+
+day_01_bench  fastest       │ slowest       │ median        │ mean          │ samples │ iters
+╰─ part2      30.49 µs      │ 59.12 µs      │ 32.43 µs      │ 33.31 µs      │ 100     │ 100
+
