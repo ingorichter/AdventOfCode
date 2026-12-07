@@ -1,15 +1,11 @@
 use std::collections::HashSet;
 use aoc_common::point::Point2D;
 use itertools::Itertools;
+use crate::input_parser::parse_input;
 
 #[tracing::instrument]
 pub fn process(input: &str) -> miette::Result<String> {
-    let mut tree_set: HashSet<Point2D> = HashSet::new();
-    for (y, line) in input.lines().enumerate() {
-        for (x, ch) in line.chars().enumerate() {
-            if ch == '#' { tree_set.insert(Point2D::from_tuple((x, y))); }
-        }
-    }
+    let tree_set: HashSet<Point2D> = parse_input(input);
 
     let result = tree_set.iter()
         .array_combinations()
